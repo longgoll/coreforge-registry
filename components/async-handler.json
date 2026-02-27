@@ -1,0 +1,44 @@
+{
+    "description": "Async error handler wrapper — automatically catches promise rejections in Express route handlers",
+    "category": "middleware",
+    "tags": [
+        "async",
+        "error",
+        "wrapper",
+        "promise",
+        "try-catch",
+        "express",
+        "middleware"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/async-handler/asyncHandler.js",
+                    "target": "/utils/asyncHandler.js"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Usage in your routes:\n  const { asyncHandler } = require('./utils/asyncHandler');\n\n  router.get('/users', asyncHandler(async (req, res) => {\n      const users = await User.find();\n      res.json({ success: true, data: users });\n  }));\n\n  // Errors are automatically passed to your error-handling middleware!\n\nOr wrap an entire controller:\n  const { wrapController } = require('./utils/asyncHandler');\n  const userController = wrapController({\n      getAll: async (req, res) => { ... },\n      create: async (req, res) => { ... },\n  });\n  router.get('/users', userController.getAll);",
+            "requires": [],
+            "conflicts": []
+        },
+        "csharp_dotnet-webapi": {
+            "files": [],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Not needed for C# — async/await error handling is built into ASP.NET Core.\nUnhandled exceptions in async controllers are automatically caught by the framework\nand returned as 500 Internal Server Error responses.\n\nUse the error-handler component instead for custom error formatting.",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Not needed for Go/Gin — Gin's built-in Recovery middleware handles panics.\nUse gin.Default() (includes Recovery) or explicitly add:\n  r.Use(gin.Recovery())\n\nFor custom error responses, use the error-handler component.",
+            "requires": [],
+            "conflicts": []
+        }
+    }
+}

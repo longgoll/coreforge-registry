@@ -1,0 +1,68 @@
+{
+    "description": "CORS (Cross-Origin Resource Sharing) configuration middleware",
+    "category": "middleware",
+    "tags": [
+        "cors",
+        "cross-origin",
+        "security",
+        "middleware",
+        "headers"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/cors/corsConfig.js",
+                    "target": "/middlewares/corsConfig.js"
+                }
+            ],
+            "dependencies": [
+                "cors"
+            ],
+            "installCmd": "npm install cors",
+            "postInstall": "Add to your app.js (BEFORE routes):\n  const { corsMiddleware } = require('./middlewares/corsConfig');\n  app.use(corsMiddleware);\n\nSet allowed origins via environment variable:\n  CORS_ORIGINS=https://yourdomain.com,https://app.yourdomain.com",
+            "requires": [],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "CORS_ORIGINS",
+                    "default": "http://localhost:3000",
+                    "description": "Comma-separated allowed origins"
+                }
+            ]
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/cors/CorsConfiguration.cs",
+                    "target": "/Extensions/CorsConfiguration.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to Program.cs:\n  builder.Services.AddCorsConfiguration();\n  // ... after builder.Build()\n  app.UseCorsConfiguration(); // BEFORE app.UseAuthorization()",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/cors_middleware.go",
+                    "target": "/middlewares/cors_middleware.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to your router setup:\n  r.Use(middlewares.CorsMiddleware(middlewares.DefaultCorsConfig()))\n\nSet allowed origins via environment variable:\n  CORS_ORIGINS=https://yourdomain.com,https://app.yourdomain.com",
+            "requires": [],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "CORS_ORIGINS",
+                    "default": "http://localhost:3000",
+                    "description": "Comma-separated allowed origins"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,58 @@
+{
+    "description": "Request validation middleware with structured error responses",
+    "category": "middleware",
+    "tags": [
+        "validation",
+        "validator",
+        "schema",
+        "middleware",
+        "input"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/validation/validator.js",
+                    "target": "/middlewares/validator.js"
+                }
+            ],
+            "dependencies": [
+                "joi"
+            ],
+            "installCmd": "npm install joi",
+            "postInstall": "Usage in routes:\n  const { validate, schemas } = require('./middlewares/validator');\n\n  // Use built-in schemas:\n  router.post('/users', validate(schemas.createUser), handler);\n\n  // Or query validation:\n  router.get('/items', validate(schemas.pagination, 'query'), handler);",
+            "requires": [],
+            "conflicts": []
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/validation/ValidationMiddleware.cs",
+                    "target": "/Middlewares/ValidationMiddleware.cs"
+                }
+            ],
+            "dependencies": [
+                "FluentValidation.AspNetCore"
+            ],
+            "installCmd": "dotnet add package FluentValidation.AspNetCore",
+            "postInstall": "Add to Program.cs:\n  builder.Services.AddValidatorsFromAssemblyContaining<Program>();\n\nUsage (Minimal API):\n  app.MapPost(\"/users\", CreateUser).AddValidationFilter<CreateUserRequest>();\n\nCreate validators by extending AbstractValidator<T>.",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/validation.go",
+                    "target": "/middlewares/validation.go"
+                }
+            ],
+            "dependencies": [
+                "github.com/go-playground/validator/v10"
+            ],
+            "installCmd": "go get github.com/go-playground/validator/v10",
+            "postInstall": "Usage in handlers:\n  var req CreateUserRequest\n  if err := c.ShouldBindJSON(&req); err != nil {\n      middlewares.HandleValidationError(c, err)\n      return\n  }\n\nDefine request structs with binding tags:\n  type CreateUserRequest struct {\n      Name  string `json:\"name\" binding:\"required,min=2,max=100\"`\n      Email string `json:\"email\" binding:\"required,email\"`\n  }",
+            "requires": [],
+            "conflicts": []
+        }
+    }
+}

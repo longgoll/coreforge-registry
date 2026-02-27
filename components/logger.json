@@ -1,0 +1,53 @@
+{
+    "description": "Structured request/response logger middleware",
+    "category": "middleware",
+    "tags": [
+        "logger",
+        "logging",
+        "request",
+        "middleware"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/logger/requestLogger.js",
+                    "target": "/middlewares/requestLogger.js"
+                }
+            ],
+            "dependencies": [
+                "chalk"
+            ],
+            "installCmd": "npm install chalk",
+            "postInstall": "Add to your app.js (BEFORE routes):\n  const { requestLogger } = require('./middlewares/requestLogger');\n  app.use(requestLogger);",
+            "requires": [],
+            "conflicts": []
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/logger/RequestLoggingMiddleware.cs",
+                    "target": "/Middlewares/RequestLoggingMiddleware.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to Program.cs:\n  app.UseMiddleware<RequestLoggingMiddleware>();",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/request_logger.go",
+                    "target": "/middlewares/request_logger.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to your router setup:\n  r.Use(middlewares.RequestLogger())",
+            "requires": [],
+            "conflicts": []
+        }
+    }
+}

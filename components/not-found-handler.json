@@ -1,0 +1,52 @@
+{
+    "description": "Catch unknown routes and return formatted 404 JSON response",
+    "category": "middleware",
+    "tags": [
+        "404",
+        "not-found",
+        "middleware",
+        "routes",
+        "error"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/not-found-handler/notFoundHandler.js",
+                    "target": "/middlewares/notFoundHandler.js"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to your app.js AFTER all routes and BEFORE error handler:\n  const { notFoundHandler } = require('./middlewares/notFoundHandler');\n\n  // ... all your routes above ...\n  app.use(notFoundHandler);\n  app.use(errorHandler);  // error handler should be last",
+            "requires": [],
+            "conflicts": []
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/not-found-handler/NotFoundMiddleware.cs",
+                    "target": "/Middlewares/NotFoundMiddleware.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to Program.cs (AFTER all endpoint mappings):\n  app.UseNotFoundHandler();",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/not_found_handler.go",
+                    "target": "/middlewares/not_found_handler.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to your router setup:\n  r.NoRoute(middlewares.NotFoundHandler())\n  r.NoMethod(middlewares.NoMethodHandler())  // optional: handle 405 too",
+            "requires": [],
+            "conflicts": []
+        }
+    }
+}

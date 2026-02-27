@@ -1,0 +1,82 @@
+{
+    "description": "Environment variable validation — crash early if misconfigured",
+    "category": "utility",
+    "tags": [
+        "env",
+        "config",
+        "environment",
+        "dotenv",
+        "validation",
+        "startup"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/env-config/envConfig.js",
+                    "target": "/config/envConfig.js"
+                }
+            ],
+            "dependencies": [
+                "dotenv",
+                "joi"
+            ],
+            "installCmd": "npm install dotenv joi",
+            "postInstall": "Add to the TOP of your app.js (before anything else):\n  const { loadEnv } = require('./config/envConfig');\n  const env = loadEnv();\n\nCreate a .env file in your project root:\n  NODE_ENV=development\n  PORT=3000\n\nCustomize the validation schema in envConfig.js to match your needs.",
+            "requires": [],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "NODE_ENV",
+                    "default": "development",
+                    "description": "Application environment (development/production/test)"
+                },
+                {
+                    "key": "PORT",
+                    "default": "3000",
+                    "description": "Server port number"
+                }
+            ]
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/env-config/EnvironmentConfig.cs",
+                    "target": "/Config/EnvironmentConfig.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to Program.cs (BEFORE builder.Build()):\n  builder.Services.AddEnvironmentConfig(builder.Configuration);\n\nAdd to appsettings.json:\n  \"App\": {\n    \"Environment\": \"Development\",\n    \"Port\": 5000,\n    \"AppName\": \"MyApp\"\n  }\n\nInject via DI: IOptions<EnvironmentConfig>",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/config/env_config.go",
+                    "target": "/config/env_config.go"
+                }
+            ],
+            "dependencies": [
+                "github.com/joho/godotenv"
+            ],
+            "installCmd": "go get github.com/joho/godotenv",
+            "postInstall": "Add to the TOP of main.go (before router setup):\n  cfg, err := config.LoadEnv()\n  if err != nil {\n      log.Fatal(err)\n  }\n\nCreate a .env file in your project root:\n  APP_ENV=development\n  PORT=8080\n\nCustomize required variables in env_config.go.",
+            "requires": [],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "APP_ENV",
+                    "default": "development",
+                    "description": "Application environment (development/production/test)"
+                },
+                {
+                    "key": "PORT",
+                    "default": "8080",
+                    "description": "Server port number"
+                }
+            ]
+        }
+    }
+}

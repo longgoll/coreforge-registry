@@ -1,0 +1,112 @@
+{
+    "description": "JWT Authentication middleware with token generation",
+    "category": "auth",
+    "tags": [
+        "jwt",
+        "auth",
+        "authentication",
+        "token",
+        "middleware"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/jwt-auth/authMiddleware.js",
+                    "target": "/middlewares/authMiddleware.js"
+                },
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/jwt-auth/tokenService.js",
+                    "target": "/services/tokenService.js"
+                }
+            ],
+            "dependencies": [
+                "jsonwebtoken"
+            ],
+            "installCmd": "npm install jsonwebtoken",
+            "postInstall": "1. Set environment variable: JWT_SECRET=your-secret-key\n2. Protect routes:\n   const { authMiddleware } = require('./middlewares/authMiddleware');\n   app.get('/protected', authMiddleware, handler);",
+            "requires": [
+                "error-handler"
+            ],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "JWT_SECRET",
+                    "default": "{{RANDOM_SECRET_32}}",
+                    "description": "Secret key for JWT signing"
+                },
+                {
+                    "key": "JWT_EXPIRES_IN",
+                    "default": "7d",
+                    "description": "Token expiration time"
+                }
+            ]
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/jwt-auth/JwtMiddleware.cs",
+                    "target": "/Middlewares/JwtMiddleware.cs"
+                },
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/jwt-auth/TokenService.cs",
+                    "target": "/Services/TokenService.cs"
+                }
+            ],
+            "dependencies": [
+                "Microsoft.AspNetCore.Authentication.JwtBearer"
+            ],
+            "installCmd": "dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer",
+            "postInstall": "1. Add to appsettings.json: \"Jwt\": { \"Key\": \"your-secret-key\", \"Issuer\": \"forge-app\" }\n2. Add to Program.cs: builder.Services.AddAuthentication().AddJwtBearer();",
+            "requires": [
+                "error-handler"
+            ],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "Jwt__Key",
+                    "default": "{{RANDOM_SECRET_32}}",
+                    "description": "Secret key for JWT signing"
+                },
+                {
+                    "key": "Jwt__Issuer",
+                    "default": "forge-app",
+                    "description": "JWT token issuer"
+                }
+            ]
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/auth_middleware.go",
+                    "target": "/middlewares/auth_middleware.go"
+                },
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/services/token_service.go",
+                    "target": "/services/token_service.go"
+                }
+            ],
+            "dependencies": [
+                "github.com/golang-jwt/jwt/v5"
+            ],
+            "installCmd": "go get github.com/golang-jwt/jwt/v5",
+            "postInstall": "1. Set environment variable: JWT_SECRET=your-secret-key\n2. Protect routes:\n   authorized := r.Group(\"/api\")\n   authorized.Use(middlewares.AuthMiddleware())",
+            "requires": [
+                "error-handler"
+            ],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "JWT_SECRET",
+                    "default": "{{RANDOM_SECRET_32}}",
+                    "description": "Secret key for JWT signing"
+                },
+                {
+                    "key": "JWT_EXPIRES_IN",
+                    "default": "7d",
+                    "description": "Token expiration time"
+                }
+            ]
+        }
+    }
+}

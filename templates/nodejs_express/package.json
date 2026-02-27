@@ -1,0 +1,16 @@
+{
+  "name": "forge-express-app",
+  "version": "1.0.0",
+  "description": "A Forge CLI Node.js Express template",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

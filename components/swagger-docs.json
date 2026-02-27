@@ -1,0 +1,86 @@
+{
+    "description": "Auto-generated API documentation with interactive Swagger UI and OpenAPI 3.0 spec",
+    "category": "documentation",
+    "tags": [
+        "swagger",
+        "openapi",
+        "api-docs",
+        "documentation",
+        "rest",
+        "interactive"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/swagger-docs/swagger.js",
+                    "target": "/config/swagger.js"
+                }
+            ],
+            "dependencies": [
+                "swagger-jsdoc",
+                "swagger-ui-express"
+            ],
+            "installCmd": "npm install swagger-jsdoc swagger-ui-express",
+            "postInstall": "Add to your app.js:\n  const { setupSwagger } = require('./config/swagger');\n  setupSwagger(app);\n\nThen visit: http://localhost:3000/api-docs\n\nDocument your routes with JSDoc comments:\n  /**\n   * @swagger\n   * /api/users:\n   *   get:\n   *     summary: Get all users\n   *     tags: [Users]\n   *     responses:\n   *       200:\n   *         description: List of users\n   */",
+            "requires": [],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "SWAGGER_TITLE",
+                    "default": "API Documentation",
+                    "description": "Title shown in Swagger UI header"
+                },
+                {
+                    "key": "SWAGGER_VERSION",
+                    "default": "1.0.0",
+                    "description": "API version displayed in docs"
+                }
+            ]
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/swagger-docs/SwaggerConfig.cs",
+                    "target": "/Extensions/SwaggerConfig.cs"
+                }
+            ],
+            "dependencies": [
+                "Swashbuckle.AspNetCore"
+            ],
+            "installCmd": "dotnet add package Swashbuckle.AspNetCore",
+            "postInstall": "Add to Program.cs:\n  builder.Services.AddSwaggerDocumentation();\n  // ... after builder.Build() ...\n  app.UseSwaggerDocumentation();\n\nThen visit: https://localhost:5001/swagger\n\nTo enable XML comments, add to your .csproj:\n  <GenerateDocumentationFile>true</GenerateDocumentationFile>\n  <NoWarn>$(NoWarn);1591</NoWarn>\n\nCustomize:\n  builder.Services.AddSwaggerDocumentation(options =>\n  {\n      options.Title = \"My API\";\n      options.EnableBearerAuth = true;\n  });",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/config/swagger.go",
+                    "target": "/config/swagger.go"
+                }
+            ],
+            "dependencies": [
+                "github.com/swaggo/swag/cmd/swag@latest",
+                "github.com/swaggo/gin-swagger",
+                "github.com/swaggo/files"
+            ],
+            "installCmd": "go install github.com/swaggo/swag/cmd/swag@latest && go get github.com/swaggo/gin-swagger github.com/swaggo/files",
+            "postInstall": "1. Install swag CLI:\n   go install github.com/swaggo/swag/cmd/swag@latest\n\n2. Add annotations to main.go:\n   // @title           My API\n   // @version         1.0\n   // @description     API documentation\n   // @host            localhost:8080\n   // @BasePath        /api/v1\n\n3. Add annotations to handlers (see swagger.go for examples)\n\n4. Generate docs:\n   swag init\n\n5. In main.go, import generated docs and setup:\n   import (\n       _ \"yourproject/docs\"\n       \"yourproject/config\"\n   )\n   config.SetupSwagger(r)\n\n6. Visit: http://localhost:8080/swagger/index.html",
+            "requires": [],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "SWAGGER_TITLE",
+                    "default": "API Documentation",
+                    "description": "Title shown in Swagger UI"
+                },
+                {
+                    "key": "SWAGGER_ENABLED",
+                    "default": "false",
+                    "description": "Force enable Swagger in production (set to 'true')"
+                }
+            ]
+        }
+    }
+}

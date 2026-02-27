@@ -1,0 +1,53 @@
+{
+    "description": "Standardized JSON response format: {success, data, message, errors}",
+    "category": "utility",
+    "tags": [
+        "response",
+        "format",
+        "json",
+        "api",
+        "utility",
+        "rest"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/response-formatter/responseFormatter.js",
+                    "target": "/utils/responseFormatter.js"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to your app.js (BEFORE routes):\n  const { responseFormatter } = require('./utils/responseFormatter');\n  app.use(responseFormatter);\n\nThen in route handlers use:\n  res.success(data, 'User retrieved');\n  res.created(newUser, 'User created');\n  res.error('Not found', 404);\n  res.paginated(users, { page: 1, limit: 10, total: 100 });",
+            "requires": [],
+            "conflicts": []
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/response-formatter/ApiResponse.cs",
+                    "target": "/Models/ApiResponse.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Usage in Minimal API endpoints:\n  return ApiResponse<UserDto>.Ok(user, \"User retrieved\");\n  return ApiResponse<UserDto>.Created(newUser, \"User created\");\n  return ApiResponse.Error(\"Not found\", 404);\n  return ApiResponse.NotFound();\n  return ApiResponse<List<UserDto>>.Paginated(users, page, limit, total);",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/utils/response_formatter.go",
+                    "target": "/utils/response_formatter.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Usage in Gin handlers:\n  import \"yourproject/utils\"\n\n  utils.Success(c, user, \"User retrieved\")\n  utils.Created(c, newUser, \"User created\")\n  utils.NotFoundError(c, \"User not found\")\n  utils.Paginated(c, users, page, limit, total)\n  utils.ValidationError(c, []string{\"email is required\"})",
+            "requires": [],
+            "conflicts": []
+        }
+    }
+}

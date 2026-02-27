@@ -1,0 +1,78 @@
+{
+    "schemaVersion": "2.0.0",
+    "version": "1.1.0",
+    "languages": {
+        "nodejs": {
+            "name": "Node.js",
+            "frameworks": {
+                "express": {
+                    "name": "Express",
+                    "description": "Fast, unopinionated, minimalist web framework",
+                    "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/nodejs_express.zip",
+                    "minVersion": "4.18.0"
+                }
+            }
+        },
+        "csharp": {
+            "name": "C# (.NET)",
+            "frameworks": {
+                "dotnet-webapi": {
+                    "name": ".NET Web API",
+                    "description": "ASP.NET Core Web API with Clean Architecture",
+                    "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/csharp_dotnet-webapi.zip",
+                    "minVersion": "8.0"
+                }
+            }
+        },
+        "golang": {
+            "name": "Golang",
+            "frameworks": {
+                "gin": {
+                    "name": "Gin",
+                    "description": "High-performance HTTP web framework",
+                    "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/golang_gin.zip",
+                    "minVersion": "1.9.0"
+                }
+            }
+        }
+    },
+    "foundations": {
+        "express-mvc": {
+            "description": "Express.js MVC Architecture — routes/controllers/services structure",
+            "language": "nodejs",
+            "framework": "express",
+            "architecture": "mvc",
+            "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/nodejs_express.zip",
+            "includes": [
+                "tsconfig",
+                "eslint",
+                "dockerfile",
+                "gitignore"
+            ]
+        },
+        "dotnet-clean-architecture": {
+            "description": ".NET Clean Architecture — Domain/Application/Infrastructure layers",
+            "language": "csharp",
+            "framework": "dotnet-webapi",
+            "architecture": "clean",
+            "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/csharp_dotnet-webapi.zip",
+            "includes": [
+                "dockerfile",
+                "gitignore",
+                "editorconfig"
+            ]
+        },
+        "gin-standard": {
+            "description": "Gin Standard Layout — /cmd, /internal, /pkg structure",
+            "language": "golang",
+            "framework": "gin",
+            "architecture": "mvc",
+            "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/golang_gin.zip",
+            "includes": [
+                "dockerfile",
+                "gitignore",
+                "makefile"
+            ]
+        }
+    }
+}

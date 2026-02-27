@@ -1,0 +1,62 @@
+{
+    "description": "Global Error Handler middleware",
+    "category": "middleware",
+    "tags": [
+        "error",
+        "exception",
+        "middleware"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/error-handler/errorHandler.js",
+                    "target": "/middlewares/errorHandler.js"
+                },
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/error-handler/AppError.js",
+                    "target": "/utils/AppError.js"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to your app.js (AFTER all routes):\n  const { errorHandler } = require('./middlewares/errorHandler');\n  app.use(errorHandler);",
+            "requires": [],
+            "conflicts": []
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/error-handler/ErrorHandlerMiddleware.cs",
+                    "target": "/Middlewares/ErrorHandlerMiddleware.cs"
+                },
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/error-handler/AppException.cs",
+                    "target": "/Exceptions/AppException.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to Program.cs (BEFORE app.MapControllers()):\n  app.UseMiddleware<ErrorHandlerMiddleware>();",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/error_handler.go",
+                    "target": "/middlewares/error_handler.go"
+                },
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/utils/app_error.go",
+                    "target": "/utils/app_error.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to your router setup:\n  r.Use(middlewares.ErrorHandler())",
+            "requires": [],
+            "conflicts": []
+        }
+    }
+}

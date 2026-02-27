@@ -1,0 +1,70 @@
+{
+    "description": "OTP (One-Time Password) generation with time-limited verification and brute-force protection",
+    "category": "auth",
+    "tags": [
+        "otp",
+        "one-time-password",
+        "verification",
+        "2fa",
+        "auth",
+        "security"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/generate-otp/otpService.js",
+                    "target": "/services/otpService.js"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Usage:\n  const { createOTPStore } = require('./services/otpService');\n  const otpStore = createOTPStore();\n\n  // Generate OTP:\n  const { otp, expiresAt } = otpStore.create('user@example.com');\n  // Send OTP via email/SMS...\n\n  // Verify OTP:\n  const { valid, message } = otpStore.verify('user@example.com', '123456');\n\nConfigure via environment variables:\n  OTP_LENGTH=6          (default: 6 digits)\n  OTP_EXPIRY_MINUTES=5  (default: 5 minutes)\n  OTP_MAX_ATTEMPTS=3    (default: 3 attempts)",
+            "requires": [],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "OTP_LENGTH",
+                    "default": "6",
+                    "description": "Number of digits in the OTP"
+                },
+                {
+                    "key": "OTP_EXPIRY_MINUTES",
+                    "default": "5",
+                    "description": "OTP expiration time in minutes"
+                },
+                {
+                    "key": "OTP_MAX_ATTEMPTS",
+                    "default": "3",
+                    "description": "Maximum verification attempts before OTP is invalidated"
+                }
+            ]
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/generate-otp/OtpService.cs",
+                    "target": "/Services/OtpService.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "1. Register in Program.cs:\n   builder.Services.AddSingleton<IOtpService, OtpService>();\n\n2. Inject via DI:\n   public class AuthController(IOtpService otpService)\n\n3. Usage:\n   var result = otpService.GenerateOtp(\"user@example.com\");\n   // Send result.Otp via email/SMS...\n   var verify = otpService.VerifyOtp(\"user@example.com\", \"123456\");\n\nFor production, replace in-memory store with Redis or database.",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/services/otp_service.go",
+                    "target": "/services/otp_service.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Usage:\n  import \"yourproject/services\"\n\n  store := services.NewOTPStore()\n\n  // Generate OTP:\n  result := store.Generate(\"user@example.com\")\n  // Send result.OTP via email/SMS...\n\n  // Verify OTP:\n  valid, msg := store.Verify(\"user@example.com\", \"123456\")\n\nFor production, replace in-memory store with Redis.",
+            "requires": [],
+            "conflicts": []
+        }
+    }
+}

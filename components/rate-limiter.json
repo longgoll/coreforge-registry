@@ -1,0 +1,66 @@
+{
+    "description": "Rate limiting middleware to prevent API abuse",
+    "category": "middleware",
+    "tags": [
+        "rate-limit",
+        "throttle",
+        "security",
+        "middleware",
+        "ddos"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/rate-limiter/rateLimiter.js",
+                    "target": "/middlewares/rateLimiter.js"
+                }
+            ],
+            "dependencies": [
+                "express-rate-limit"
+            ],
+            "installCmd": "npm install express-rate-limit",
+            "postInstall": "Add to your app.js:\n  const { apiLimiter, authLimiter } = require('./middlewares/rateLimiter');\n  app.use('/api/', apiLimiter);\n  app.use('/api/auth/', authLimiter);\n\nConfigure via environment variables:\n  RATE_LIMIT_WINDOW_MS=900000  (default: 15 min)\n  RATE_LIMIT_MAX=100           (default: 100 requests)",
+            "requires": [],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "RATE_LIMIT_WINDOW_MS",
+                    "default": "900000",
+                    "description": "Rate limit window in milliseconds"
+                },
+                {
+                    "key": "RATE_LIMIT_MAX",
+                    "default": "100",
+                    "description": "Max requests per window"
+                }
+            ]
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/rate-limiter/RateLimiterConfiguration.cs",
+                    "target": "/Extensions/RateLimiterConfiguration.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to Program.cs:\n  builder.Services.AddRateLimiterConfiguration();\n  // ... after builder.Build()\n  app.UseRateLimiter();\n\nApply to endpoints:\n  app.MapGet(\"/api/data\", handler).RequireRateLimiting(\"api\");\n  app.MapPost(\"/api/auth/login\", handler).RequireRateLimiting(\"auth\");",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/rate_limiter.go",
+                    "target": "/middlewares/rate_limiter.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to your router setup:\n  // General API rate limit\n  r.Use(middlewares.APIRateLimiter())\n\n  // Or stricter limit for auth routes\n  auth := r.Group(\"/auth\")\n  auth.Use(middlewares.AuthRateLimiter())",
+            "requires": [],
+            "conflicts": []
+        }
+    }
+}

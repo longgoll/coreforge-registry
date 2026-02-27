@@ -1,0 +1,68 @@
+{
+    "description": "Graceful shutdown handler — closes DB connections, drains HTTP requests, and exits cleanly on SIGTERM/SIGINT",
+    "category": "utility",
+    "tags": [
+        "shutdown",
+        "graceful",
+        "sigterm",
+        "sigint",
+        "lifecycle",
+        "cleanup",
+        "production"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/shutdown-handler/gracefulShutdown.js",
+                    "target": "/utils/gracefulShutdown.js"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Replace your app.listen() with:\n  const { createGracefulShutdown } = require('./utils/gracefulShutdown');\n\n  const server = app.listen(PORT, () => {\n      console.log(`Server running on port ${PORT}`);\n  });\n\n  createGracefulShutdown(server, {\n      timeoutMs: 10000,\n      onShutdown: [\n          // Add cleanup functions:\n          // async () => await mongoose.disconnect(),\n          // async () => await redisClient.quit(),\n      ],\n  });",
+            "requires": [],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "SHUTDOWN_TIMEOUT_MS",
+                    "default": "10000",
+                    "description": "Maximum time in milliseconds to wait for graceful shutdown"
+                }
+            ]
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/shutdown-handler/GracefulShutdownService.cs",
+                    "target": "/Services/GracefulShutdownService.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to Program.cs:\n  builder.Services.AddGracefulShutdown(options =>\n  {\n      options.TimeoutSeconds = 15;\n      options.OnShutdown.Add(async () =>\n      {\n          // Close database connections, flush caches, etc.\n          await Task.CompletedTask;\n      });\n  });\n\nOr with defaults:\n  builder.Services.AddGracefulShutdown();",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/utils/graceful_shutdown.go",
+                    "target": "/utils/graceful_shutdown.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Replace your srv.ListenAndServe() with:\n  import \"yourproject/utils\"\n\n  srv := &http.Server{Addr: \":8080\", Handler: r}\n  utils.ListenAndServeGracefully(srv, &utils.ShutdownOptions{\n      TimeoutSeconds: 10,\n      OnShutdown: []func(ctx context.Context) error{\n          // func(ctx context.Context) error { return db.Close() },\n          // func(ctx context.Context) error { return redisClient.Close() },\n      },\n  })",
+            "requires": [],
+            "conflicts": [],
+            "envVars": [
+                {
+                    "key": "SHUTDOWN_TIMEOUT_SECONDS",
+                    "default": "10",
+                    "description": "Maximum time in seconds to wait for graceful shutdown"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,1338 @@
+{
+  "blueprints": {
+    "blueprint-auth": {
+      "category": "blueprint",
+      "description": "Complete authentication flow — Register + Login + JWT",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "dependencies": [],
+          "envVars": [
+            {
+              "default": "{{RANDOM_SECRET_64}}",
+              "description": "Secret key for JWT signing",
+              "key": "Jwt__Key"
+            },
+            {
+              "default": "forge-app",
+              "description": "JWT token issuer",
+              "key": "Jwt__Issuer"
+            }
+          ],
+          "files": [
+            {
+              "target": "/Controllers/AuthController.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/blueprint-auth/AuthController.cs"
+            }
+          ],
+          "postInstall": "Add to Program.cs:\n  builder.Services.AddSingleton\u003cIPasswordService, PasswordService\u003e();\n  builder.Services.AddSingleton\u003cITokenService, TokenService\u003e();\n\nEndpoints:\n  POST /api/auth/register  — Create account\n  POST /api/auth/login     — Get JWT token\n  GET  /api/auth/me        — Get profile (requires [Authorize])\n\nNote: Replace the in-memory user store with your database!"
+        },
+        "golang_gin": {
+          "dependencies": [],
+          "envVars": [
+            {
+              "default": "{{RANDOM_SECRET_64}}",
+              "description": "Secret key for JWT signing",
+              "key": "JWT_SECRET"
+            },
+            {
+              "default": "7d",
+              "description": "Token expiration time",
+              "key": "JWT_EXPIRES_IN"
+            }
+          ],
+          "files": [
+            {
+              "target": "/controllers/auth_controller.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/controllers/auth_controller.go"
+            }
+          ],
+          "postInstall": "Add to main.go:\n  import \"yourproject/controllers\"\n\n  api := r.Group(\"/api\")\n  controllers.RegisterAuthRoutes(api)\n\n  // Protected route example:\n  authorized := api.Group(\"/auth\")\n  authorized.Use(middlewares.AuthMiddleware())\n  authorized.GET(\"/me\", controllers.GetProfile)\n\nEndpoints:\n  POST /api/auth/register  — Create account\n  POST /api/auth/login     — Get JWT token\n  GET  /api/auth/me        — Get profile (protected)\n\nNote: Replace the in-memory user store with your database!"
+        },
+        "nodejs_express": {
+          "dependencies": [],
+          "envVars": [
+            {
+              "default": "{{RANDOM_SECRET_64}}",
+              "description": "Secret key for JWT signing",
+              "key": "JWT_SECRET"
+            },
+            {
+              "default": "7d",
+              "description": "Token expiration time",
+              "key": "JWT_EXPIRES_IN"
+            }
+          ],
+          "files": [
+            {
+              "target": "/controllers/authController.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/blueprint-auth/authController.js"
+            },
+            {
+              "target": "/routes/authRoutes.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/blueprint-auth/authRoutes.js"
+            }
+          ],
+          "postInstall": "Add to app.js:\n  const authRoutes = require('./routes/authRoutes');\n  app.use('/api/auth', authRoutes);\n\nEndpoints:\n  POST /api/auth/register  — Create account\n  POST /api/auth/login     — Get JWT tokens\n  GET  /api/auth/me        — Get profile (protected)\n\nNote: Replace the in-memory user store with your database!"
+        }
+      },
+      "includes": [
+        "jwt-auth",
+        "password-hashing"
+      ],
+      "tags": [
+        "auth",
+        "jwt",
+        "login",
+        "register",
+        "blueprint",
+        "authentication"
+      ]
+    }
+  },
+  "components": {
+    "async-handler": {
+      "category": "middleware",
+      "description": "Async error handler wrapper — automatically catches promise rejections in Express route handlers",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [],
+          "installCmd": "",
+          "postInstall": "Not needed for C# — async/await error handling is built into ASP.NET Core.\nUnhandled exceptions in async controllers are automatically caught by the framework\nand returned as 500 Internal Server Error responses.\n\nUse the error-handler component instead for custom error formatting.",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [],
+          "installCmd": "",
+          "postInstall": "Not needed for Go/Gin — Gin's built-in Recovery middleware handles panics.\nUse gin.Default() (includes Recovery) or explicitly add:\n  r.Use(gin.Recovery())\n\nFor custom error responses, use the error-handler component.",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/utils/asyncHandler.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/async-handler/asyncHandler.js"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Usage in your routes:\n  const { asyncHandler } = require('./utils/asyncHandler');\n\n  router.get('/users', asyncHandler(async (req, res) =\u003e {\n      const users = await User.find();\n      res.json({ success: true, data: users });\n  }));\n\n  // Errors are automatically passed to your error-handling middleware!\n\nOr wrap an entire controller:\n  const { wrapController } = require('./utils/asyncHandler');\n  const userController = wrapController({\n      getAll: async (req, res) =\u003e { ... },\n      create: async (req, res) =\u003e { ... },\n  });\n  router.get('/users', userController.getAll);",
+          "requires": []
+        }
+      },
+      "tags": [
+        "async",
+        "error",
+        "wrapper",
+        "promise",
+        "try-catch",
+        "express",
+        "middleware"
+      ]
+    },
+    "cors": {
+      "category": "middleware",
+      "description": "CORS (Cross-Origin Resource Sharing) configuration middleware",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Extensions/CorsConfiguration.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/cors/CorsConfiguration.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to Program.cs:\n  builder.Services.AddCorsConfiguration();\n  // ... after builder.Build()\n  app.UseCorsConfiguration(); // BEFORE app.UseAuthorization()",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "envVars": [
+            {
+              "default": "http://localhost:3000",
+              "description": "Comma-separated allowed origins",
+              "key": "CORS_ORIGINS"
+            }
+          ],
+          "files": [
+            {
+              "target": "/middlewares/cors_middleware.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/cors_middleware.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to your router setup:\n  r.Use(middlewares.CorsMiddleware(middlewares.DefaultCorsConfig()))\n\nSet allowed origins via environment variable:\n  CORS_ORIGINS=https://yourdomain.com,https://app.yourdomain.com",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [
+            "cors"
+          ],
+          "envVars": [
+            {
+              "default": "http://localhost:3000",
+              "description": "Comma-separated allowed origins",
+              "key": "CORS_ORIGINS"
+            }
+          ],
+          "files": [
+            {
+              "target": "/middlewares/corsConfig.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/cors/corsConfig.js"
+            }
+          ],
+          "installCmd": "npm install cors",
+          "postInstall": "Add to your app.js (BEFORE routes):\n  const { corsMiddleware } = require('./middlewares/corsConfig');\n  app.use(corsMiddleware);\n\nSet allowed origins via environment variable:\n  CORS_ORIGINS=https://yourdomain.com,https://app.yourdomain.com",
+          "requires": []
+        }
+      },
+      "tags": [
+        "cors",
+        "cross-origin",
+        "security",
+        "middleware",
+        "headers"
+      ]
+    },
+    "env-config": {
+      "category": "utility",
+      "description": "Environment variable validation — crash early if misconfigured",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Config/EnvironmentConfig.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/env-config/EnvironmentConfig.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to Program.cs (BEFORE builder.Build()):\n  builder.Services.AddEnvironmentConfig(builder.Configuration);\n\nAdd to appsettings.json:\n  \"App\": {\n    \"Environment\": \"Development\",\n    \"Port\": 5000,\n    \"AppName\": \"MyApp\"\n  }\n\nInject via DI: IOptions\u003cEnvironmentConfig\u003e",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [
+            "github.com/joho/godotenv"
+          ],
+          "envVars": [
+            {
+              "default": "development",
+              "description": "Application environment (development/production/test)",
+              "key": "APP_ENV"
+            },
+            {
+              "default": "8080",
+              "description": "Server port number",
+              "key": "PORT"
+            }
+          ],
+          "files": [
+            {
+              "target": "/config/env_config.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/config/env_config.go"
+            }
+          ],
+          "installCmd": "go get github.com/joho/godotenv",
+          "postInstall": "Add to the TOP of main.go (before router setup):\n  cfg, err := config.LoadEnv()\n  if err != nil {\n      log.Fatal(err)\n  }\n\nCreate a .env file in your project root:\n  APP_ENV=development\n  PORT=8080\n\nCustomize required variables in env_config.go.",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [
+            "dotenv",
+            "joi"
+          ],
+          "envVars": [
+            {
+              "default": "development",
+              "description": "Application environment (development/production/test)",
+              "key": "NODE_ENV"
+            },
+            {
+              "default": "3000",
+              "description": "Server port number",
+              "key": "PORT"
+            }
+          ],
+          "files": [
+            {
+              "target": "/config/envConfig.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/env-config/envConfig.js"
+            }
+          ],
+          "installCmd": "npm install dotenv joi",
+          "postInstall": "Add to the TOP of your app.js (before anything else):\n  const { loadEnv } = require('./config/envConfig');\n  const env = loadEnv();\n\nCreate a .env file in your project root:\n  NODE_ENV=development\n  PORT=3000\n\nCustomize the validation schema in envConfig.js to match your needs.",
+          "requires": []
+        }
+      },
+      "tags": [
+        "env",
+        "config",
+        "environment",
+        "dotenv",
+        "validation",
+        "startup"
+      ]
+    },
+    "error-handler": {
+      "category": "middleware",
+      "description": "Global Error Handler middleware",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Middlewares/ErrorHandlerMiddleware.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/error-handler/ErrorHandlerMiddleware.cs"
+            },
+            {
+              "target": "/Exceptions/AppException.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/error-handler/AppException.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to Program.cs (BEFORE app.MapControllers()):\n  app.UseMiddleware\u003cErrorHandlerMiddleware\u003e();",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/middlewares/error_handler.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/error_handler.go"
+            },
+            {
+              "target": "/utils/app_error.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/utils/app_error.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to your router setup:\n  r.Use(middlewares.ErrorHandler())",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/middlewares/errorHandler.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/error-handler/errorHandler.js"
+            },
+            {
+              "target": "/utils/AppError.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/error-handler/AppError.js"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to your app.js (AFTER all routes):\n  const { errorHandler } = require('./middlewares/errorHandler');\n  app.use(errorHandler);",
+          "requires": []
+        }
+      },
+      "tags": [
+        "error",
+        "exception",
+        "middleware"
+      ]
+    },
+    "generate-otp": {
+      "category": "auth",
+      "description": "OTP (One-Time Password) generation with time-limited verification and brute-force protection",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Services/OtpService.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/generate-otp/OtpService.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "1. Register in Program.cs:\n   builder.Services.AddSingleton\u003cIOtpService, OtpService\u003e();\n\n2. Inject via DI:\n   public class AuthController(IOtpService otpService)\n\n3. Usage:\n   var result = otpService.GenerateOtp(\"user@example.com\");\n   // Send result.Otp via email/SMS...\n   var verify = otpService.VerifyOtp(\"user@example.com\", \"123456\");\n\nFor production, replace in-memory store with Redis or database.",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/services/otp_service.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/services/otp_service.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Usage:\n  import \"yourproject/services\"\n\n  store := services.NewOTPStore()\n\n  // Generate OTP:\n  result := store.Generate(\"user@example.com\")\n  // Send result.OTP via email/SMS...\n\n  // Verify OTP:\n  valid, msg := store.Verify(\"user@example.com\", \"123456\")\n\nFor production, replace in-memory store with Redis.",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [],
+          "envVars": [
+            {
+              "default": "6",
+              "description": "Number of digits in the OTP",
+              "key": "OTP_LENGTH"
+            },
+            {
+              "default": "5",
+              "description": "OTP expiration time in minutes",
+              "key": "OTP_EXPIRY_MINUTES"
+            },
+            {
+              "default": "3",
+              "description": "Maximum verification attempts before OTP is invalidated",
+              "key": "OTP_MAX_ATTEMPTS"
+            }
+          ],
+          "files": [
+            {
+              "target": "/services/otpService.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/generate-otp/otpService.js"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Usage:\n  const { createOTPStore } = require('./services/otpService');\n  const otpStore = createOTPStore();\n\n  // Generate OTP:\n  const { otp, expiresAt } = otpStore.create('user@example.com');\n  // Send OTP via email/SMS...\n\n  // Verify OTP:\n  const { valid, message } = otpStore.verify('user@example.com', '123456');\n\nConfigure via environment variables:\n  OTP_LENGTH=6          (default: 6 digits)\n  OTP_EXPIRY_MINUTES=5  (default: 5 minutes)\n  OTP_MAX_ATTEMPTS=3    (default: 3 attempts)",
+          "requires": []
+        }
+      },
+      "tags": [
+        "otp",
+        "one-time-password",
+        "verification",
+        "2fa",
+        "auth",
+        "security"
+      ]
+    },
+    "health-check": {
+      "category": "utility",
+      "description": "Health check endpoints (/health + /ready) for K8s, ELB, Docker monitoring",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Extensions/HealthCheckEndpoints.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/health-check/HealthCheckEndpoints.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to Program.cs:\n  builder.Services.AddHealthCheckServices();\n  // ... after builder.Build() ...\n  app.MapHealthCheckEndpoints();\n\nEndpoints:\n  GET /health — Basic liveness check\n  GET /ready  — Readiness check with dependency status\n\nFor Docker:\n  HEALTHCHECK CMD curl -f http://localhost:5000/health || exit 1",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/handlers/health_check.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/handlers/health_check.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to your router setup:\n  handlers.RegisterHealthRoutes(r)\n\n  // Or mount under a group:\n  api := r.Group(\"/api\")\n  handlers.RegisterHealthRoutesOnGroup(api)\n\nEndpoints:\n  GET /health — Basic liveness check\n  GET /ready  — Readiness check with dependency status\n\nFor Docker:\n  HEALTHCHECK CMD curl -f http://localhost:8080/health || exit 1",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/routes/healthCheck.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/health-check/healthCheck.js"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to your app.js:\n  const { healthRouter } = require('./routes/healthCheck');\n  app.use(healthRouter);\n\nEndpoints:\n  GET /health — Basic liveness check (returns 200 if running)\n  GET /ready  — Readiness check with dependency status\n\nFor Docker:\n  HEALTHCHECK CMD curl -f http://localhost:3000/health || exit 1",
+          "requires": []
+        }
+      },
+      "tags": [
+        "health",
+        "healthcheck",
+        "kubernetes",
+        "k8s",
+        "monitoring",
+        "readiness",
+        "liveness"
+      ]
+    },
+    "jwt-auth": {
+      "category": "auth",
+      "description": "JWT Authentication middleware with token generation",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [
+            "Microsoft.AspNetCore.Authentication.JwtBearer"
+          ],
+          "envVars": [
+            {
+              "default": "{{RANDOM_SECRET_32}}",
+              "description": "Secret key for JWT signing",
+              "key": "Jwt__Key"
+            },
+            {
+              "default": "forge-app",
+              "description": "JWT token issuer",
+              "key": "Jwt__Issuer"
+            }
+          ],
+          "files": [
+            {
+              "target": "/Middlewares/JwtMiddleware.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/jwt-auth/JwtMiddleware.cs"
+            },
+            {
+              "target": "/Services/TokenService.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/jwt-auth/TokenService.cs"
+            }
+          ],
+          "installCmd": "dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer",
+          "postInstall": "1. Add to appsettings.json: \"Jwt\": { \"Key\": \"your-secret-key\", \"Issuer\": \"forge-app\" }\n2. Add to Program.cs: builder.Services.AddAuthentication().AddJwtBearer();",
+          "requires": [
+            "error-handler"
+          ]
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [
+            "github.com/golang-jwt/jwt/v5"
+          ],
+          "envVars": [
+            {
+              "default": "{{RANDOM_SECRET_32}}",
+              "description": "Secret key for JWT signing",
+              "key": "JWT_SECRET"
+            },
+            {
+              "default": "7d",
+              "description": "Token expiration time",
+              "key": "JWT_EXPIRES_IN"
+            }
+          ],
+          "files": [
+            {
+              "target": "/middlewares/auth_middleware.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/auth_middleware.go"
+            },
+            {
+              "target": "/services/token_service.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/services/token_service.go"
+            }
+          ],
+          "installCmd": "go get github.com/golang-jwt/jwt/v5",
+          "postInstall": "1. Set environment variable: JWT_SECRET=your-secret-key\n2. Protect routes:\n   authorized := r.Group(\"/api\")\n   authorized.Use(middlewares.AuthMiddleware())",
+          "requires": [
+            "error-handler"
+          ]
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [
+            "jsonwebtoken"
+          ],
+          "envVars": [
+            {
+              "default": "{{RANDOM_SECRET_32}}",
+              "description": "Secret key for JWT signing",
+              "key": "JWT_SECRET"
+            },
+            {
+              "default": "7d",
+              "description": "Token expiration time",
+              "key": "JWT_EXPIRES_IN"
+            }
+          ],
+          "files": [
+            {
+              "target": "/middlewares/authMiddleware.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/jwt-auth/authMiddleware.js"
+            },
+            {
+              "target": "/services/tokenService.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/jwt-auth/tokenService.js"
+            }
+          ],
+          "installCmd": "npm install jsonwebtoken",
+          "postInstall": "1. Set environment variable: JWT_SECRET=your-secret-key\n2. Protect routes:\n   const { authMiddleware } = require('./middlewares/authMiddleware');\n   app.get('/protected', authMiddleware, handler);",
+          "requires": [
+            "error-handler"
+          ]
+        }
+      },
+      "tags": [
+        "jwt",
+        "auth",
+        "authentication",
+        "token",
+        "middleware"
+      ]
+    },
+    "logger": {
+      "category": "middleware",
+      "description": "Structured request/response logger middleware",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Middlewares/RequestLoggingMiddleware.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/logger/RequestLoggingMiddleware.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to Program.cs:\n  app.UseMiddleware\u003cRequestLoggingMiddleware\u003e();",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/middlewares/request_logger.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/request_logger.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to your router setup:\n  r.Use(middlewares.RequestLogger())",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [
+            "chalk"
+          ],
+          "files": [
+            {
+              "target": "/middlewares/requestLogger.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/logger/requestLogger.js"
+            }
+          ],
+          "installCmd": "npm install chalk",
+          "postInstall": "Add to your app.js (BEFORE routes):\n  const { requestLogger } = require('./middlewares/requestLogger');\n  app.use(requestLogger);",
+          "requires": []
+        }
+      },
+      "tags": [
+        "logger",
+        "logging",
+        "request",
+        "middleware"
+      ]
+    },
+    "not-found-handler": {
+      "category": "middleware",
+      "description": "Catch unknown routes and return formatted 404 JSON response",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Middlewares/NotFoundMiddleware.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/not-found-handler/NotFoundMiddleware.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to Program.cs (AFTER all endpoint mappings):\n  app.UseNotFoundHandler();",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/middlewares/not_found_handler.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/not_found_handler.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to your router setup:\n  r.NoRoute(middlewares.NotFoundHandler())\n  r.NoMethod(middlewares.NoMethodHandler())  // optional: handle 405 too",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/middlewares/notFoundHandler.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/not-found-handler/notFoundHandler.js"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to your app.js AFTER all routes and BEFORE error handler:\n  const { notFoundHandler } = require('./middlewares/notFoundHandler');\n\n  // ... all your routes above ...\n  app.use(notFoundHandler);\n  app.use(errorHandler);  // error handler should be last",
+          "requires": []
+        }
+      },
+      "tags": [
+        "404",
+        "not-found",
+        "middleware",
+        "routes",
+        "error"
+      ]
+    },
+    "pagination": {
+      "category": "utility",
+      "description": "Pagination utility with standardized response format, query parsing, and database integration",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [
+            "Microsoft.EntityFrameworkCore"
+          ],
+          "files": [
+            {
+              "target": "/Utils/PaginationExtensions.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/pagination/PaginationExtensions.cs"
+            }
+          ],
+          "installCmd": "dotnet add package Microsoft.EntityFrameworkCore",
+          "postInstall": "Usage with Entity Framework Core:\n  var result = await dbContext.Users\n      .Where(u =\u003e u.IsActive)\n      .ToPaginatedListAsync(page, limit);\n  return Results.Ok(result);\n\nWith query string parsing:\n  app.MapGet(\"/api/users\", async (HttpContext ctx, AppDbContext db) =\u003e\n  {\n      var (page, limit) = PaginationHelper.ParseQuery(ctx.Request.Query);\n      var result = await db.Users.ToPaginatedListAsync(page, limit);\n      return Results.Ok(result);\n  });\n\nFor in-memory lists:\n  var result = myList.ToPaginatedList(page, limit);",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/utils/pagination.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/utils/pagination.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Usage in your handlers:\n  import \"yourproject/utils\"\n\n  func GetUsers(c *gin.Context) {\n      params := utils.ParsePaginationQuery(c)\n\n      var users []models.User\n      var total int64\n      db.Model(\u0026models.User{}).Count(\u0026total)\n      db.Offset(params.Skip).Limit(params.Limit).Find(\u0026users)\n\n      c.JSON(200, utils.Paginate(users, total, params))\n  }\n\nFor in-memory slices:\n  result := utils.PaginateSlice(items, params)\n\nQuery format: GET /api/users?page=2\u0026limit=20",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/utils/pagination.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/pagination/pagination.js"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Usage in your routes:\n  const { paginate, parsePaginationQuery } = require('./utils/pagination');\n\n  router.get('/users', async (req, res) =\u003e {\n      const { page, limit, skip } = parsePaginationQuery(req.query);\n      const users = await User.find().skip(skip).limit(limit);\n      const total = await User.countDocuments();\n      res.json(paginate(users, total, page, limit));\n  });\n\nOr use as middleware:\n  const { paginationMiddleware } = require('./utils/pagination');\n  app.use(paginationMiddleware({ limit: 20 }));\n  // Then use req.pagination in handlers\n\nQuery format: GET /api/users?page=2\u0026limit=20",
+          "requires": []
+        }
+      },
+      "tags": [
+        "pagination",
+        "paging",
+        "query",
+        "list",
+        "offset",
+        "api",
+        "utility"
+      ]
+    },
+    "password-hashing": {
+      "category": "auth",
+      "description": "Secure password hashing and verification using bcrypt",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [
+            "BCrypt.Net-Next"
+          ],
+          "files": [
+            {
+              "target": "/Services/PasswordService.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/password-hashing/PasswordService.cs"
+            }
+          ],
+          "installCmd": "dotnet add package BCrypt.Net-Next",
+          "postInstall": "1. Register in Program.cs:\n   builder.Services.AddSingleton\u003cIPasswordService, PasswordService\u003e();\n\n2. Inject via DI:\n   public class AuthController(IPasswordService passwordService)\n\n3. Usage:\n   var hash = passwordService.HashPassword(\"myPassword\");\n   var isValid = passwordService.VerifyPassword(\"input\", hash);",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [
+            "golang.org/x/crypto"
+          ],
+          "files": [
+            {
+              "target": "/services/password_service.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/services/password_service.go"
+            }
+          ],
+          "installCmd": "go get golang.org/x/crypto",
+          "postInstall": "Usage:\n  import \"yourproject/services\"\n\n  // Register:\n  hash, err := services.HashPassword(\"myPassword\")\n\n  // Login:\n  valid := services.ComparePassword(\"input\", hash)",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [
+            "bcryptjs"
+          ],
+          "envVars": [
+            {
+              "default": "12",
+              "description": "Bcrypt salt rounds (higher = slower but more secure)",
+              "key": "BCRYPT_SALT_ROUNDS"
+            }
+          ],
+          "files": [
+            {
+              "target": "/services/passwordService.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/password-hashing/passwordService.js"
+            }
+          ],
+          "installCmd": "npm install bcryptjs",
+          "postInstall": "Usage:\n  const { hashPassword, comparePassword } = require('./services/passwordService');\n\n  // Register:\n  const hash = await hashPassword('myPassword');\n  // Store hash in database\n\n  // Login:\n  const isValid = await comparePassword('inputPassword', storedHash);\n\nConfigure salt rounds via environment variable:\n  BCRYPT_SALT_ROUNDS=12 (default: 12)",
+          "requires": []
+        }
+      },
+      "tags": [
+        "password",
+        "hashing",
+        "bcrypt",
+        "security",
+        "auth",
+        "encryption"
+      ]
+    },
+    "rate-limiter": {
+      "category": "middleware",
+      "description": "Rate limiting middleware to prevent API abuse",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Extensions/RateLimiterConfiguration.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/rate-limiter/RateLimiterConfiguration.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to Program.cs:\n  builder.Services.AddRateLimiterConfiguration();\n  // ... after builder.Build()\n  app.UseRateLimiter();\n\nApply to endpoints:\n  app.MapGet(\"/api/data\", handler).RequireRateLimiting(\"api\");\n  app.MapPost(\"/api/auth/login\", handler).RequireRateLimiting(\"auth\");",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/middlewares/rate_limiter.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/rate_limiter.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to your router setup:\n  // General API rate limit\n  r.Use(middlewares.APIRateLimiter())\n\n  // Or stricter limit for auth routes\n  auth := r.Group(\"/auth\")\n  auth.Use(middlewares.AuthRateLimiter())",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [
+            "express-rate-limit"
+          ],
+          "envVars": [
+            {
+              "default": "900000",
+              "description": "Rate limit window in milliseconds",
+              "key": "RATE_LIMIT_WINDOW_MS"
+            },
+            {
+              "default": "100",
+              "description": "Max requests per window",
+              "key": "RATE_LIMIT_MAX"
+            }
+          ],
+          "files": [
+            {
+              "target": "/middlewares/rateLimiter.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/rate-limiter/rateLimiter.js"
+            }
+          ],
+          "installCmd": "npm install express-rate-limit",
+          "postInstall": "Add to your app.js:\n  const { apiLimiter, authLimiter } = require('./middlewares/rateLimiter');\n  app.use('/api/', apiLimiter);\n  app.use('/api/auth/', authLimiter);\n\nConfigure via environment variables:\n  RATE_LIMIT_WINDOW_MS=900000  (default: 15 min)\n  RATE_LIMIT_MAX=100           (default: 100 requests)",
+          "requires": []
+        }
+      },
+      "tags": [
+        "rate-limit",
+        "throttle",
+        "security",
+        "middleware",
+        "ddos"
+      ]
+    },
+    "rbac": {
+      "category": "auth",
+      "description": "Role-Based Access Control (RBAC) middleware with role hierarchy and permissions",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Middlewares/RbacMiddleware.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/rbac/RbacMiddleware.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "1. Add to Program.cs:\n   builder.Services.AddRbacAuthorization();\n\n2. Use in Minimal API endpoints:\n   app.MapGet(\"/admin\", handler).RequireAuthorization(\"RequireAdmin\");\n   app.MapDelete(\"/users/{id}\", handler).RequireAuthorization(\"CanDeleteUsers\");\n\n3. Or in controllers:\n   [Authorize(Policy = \"RequireAdmin\")]\n\nCustomize roles and permissions in RbacMiddleware.cs.",
+          "requires": [
+            "jwt-auth"
+          ]
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/middlewares/rbac_middleware.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/rbac_middleware.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Use after AuthMiddleware:\n  authorized := r.Group(\"/admin\")\n  authorized.Use(middlewares.AuthMiddleware())\n  authorized.Use(middlewares.RequireRole(\"admin\"))\n\n  // Permission-based:\n  authorized.DELETE(\"/users/:id\",\n      middlewares.RequirePermission(\"users:delete\"),\n      handlers.DeleteUser)\n\nCustomize RoleHierarchy and RolePermissions in rbac_middleware.go.",
+          "requires": [
+            "jwt-auth"
+          ]
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/middlewares/rbacMiddleware.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/rbac/rbacMiddleware.js"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Use after authMiddleware:\n  const { requireRole, requirePermission } = require('./middlewares/rbacMiddleware');\n\n  // Role-based:\n  app.get('/admin', authMiddleware, requireRole('admin'), handler);\n  app.get('/manage', authMiddleware, requireRole('admin', 'manager'), handler);\n\n  // Permission-based:\n  app.delete('/users/:id', authMiddleware, requirePermission('users:delete'), handler);\n\nCustomize ROLE_HIERARCHY and ROLE_PERMISSIONS in rbacMiddleware.js.",
+          "requires": [
+            "jwt-auth"
+          ]
+        }
+      },
+      "tags": [
+        "rbac",
+        "role",
+        "authorization",
+        "access-control",
+        "permissions",
+        "security",
+        "middleware"
+      ]
+    },
+    "response-formatter": {
+      "category": "utility",
+      "description": "Standardized JSON response format: {success, data, message, errors}",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Models/ApiResponse.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/response-formatter/ApiResponse.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Usage in Minimal API endpoints:\n  return ApiResponse\u003cUserDto\u003e.Ok(user, \"User retrieved\");\n  return ApiResponse\u003cUserDto\u003e.Created(newUser, \"User created\");\n  return ApiResponse.Error(\"Not found\", 404);\n  return ApiResponse.NotFound();\n  return ApiResponse\u003cList\u003cUserDto\u003e\u003e.Paginated(users, page, limit, total);",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/utils/response_formatter.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/utils/response_formatter.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Usage in Gin handlers:\n  import \"yourproject/utils\"\n\n  utils.Success(c, user, \"User retrieved\")\n  utils.Created(c, newUser, \"User created\")\n  utils.NotFoundError(c, \"User not found\")\n  utils.Paginated(c, users, page, limit, total)\n  utils.ValidationError(c, []string{\"email is required\"})",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/utils/responseFormatter.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/response-formatter/responseFormatter.js"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to your app.js (BEFORE routes):\n  const { responseFormatter } = require('./utils/responseFormatter');\n  app.use(responseFormatter);\n\nThen in route handlers use:\n  res.success(data, 'User retrieved');\n  res.created(newUser, 'User created');\n  res.error('Not found', 404);\n  res.paginated(users, { page: 1, limit: 10, total: 100 });",
+          "requires": []
+        }
+      },
+      "tags": [
+        "response",
+        "format",
+        "json",
+        "api",
+        "utility",
+        "rest"
+      ]
+    },
+    "security-headers": {
+      "category": "middleware",
+      "description": "HTTP security headers middleware — XSS, Clickjacking, HSTS, CSP protection",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Middlewares/SecurityHeadersMiddleware.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/security-headers/SecurityHeadersMiddleware.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to Program.cs (BEFORE app.UseAuthorization()):\n  app.UseSecurityHeaders();\n\nCustomize headers in SecurityHeadersMiddleware.cs based on your needs.",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/middlewares/security_headers.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/security_headers.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to your router setup:\n  r.Use(middlewares.SecurityHeaders())\n\nCustomize headers in security_headers.go based on your needs.",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [
+            "helmet"
+          ],
+          "files": [
+            {
+              "target": "/middlewares/securityHeaders.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/security-headers/securityHeaders.js"
+            }
+          ],
+          "installCmd": "npm install helmet",
+          "postInstall": "Add to your app.js (BEFORE routes):\n  const { securityHeaders } = require('./middlewares/securityHeaders');\n  app.use(securityHeaders);\n\nCustomize CSP directives in securityHeaders.js based on your needs.\nFor APIs that don't serve HTML, you may relax the CSP policy.",
+          "requires": []
+        }
+      },
+      "tags": [
+        "security",
+        "headers",
+        "helmet",
+        "xss",
+        "hsts",
+        "csp",
+        "clickjacking",
+        "middleware"
+      ]
+    },
+    "shutdown-handler": {
+      "category": "utility",
+      "description": "Graceful shutdown handler — closes DB connections, drains HTTP requests, and exits cleanly on SIGTERM/SIGINT",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [],
+          "files": [
+            {
+              "target": "/Services/GracefulShutdownService.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/shutdown-handler/GracefulShutdownService.cs"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Add to Program.cs:\n  builder.Services.AddGracefulShutdown(options =\u003e\n  {\n      options.TimeoutSeconds = 15;\n      options.OnShutdown.Add(async () =\u003e\n      {\n          // Close database connections, flush caches, etc.\n          await Task.CompletedTask;\n      });\n  });\n\nOr with defaults:\n  builder.Services.AddGracefulShutdown();",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [],
+          "envVars": [
+            {
+              "default": "10",
+              "description": "Maximum time in seconds to wait for graceful shutdown",
+              "key": "SHUTDOWN_TIMEOUT_SECONDS"
+            }
+          ],
+          "files": [
+            {
+              "target": "/utils/graceful_shutdown.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/utils/graceful_shutdown.go"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Replace your srv.ListenAndServe() with:\n  import \"yourproject/utils\"\n\n  srv := \u0026http.Server{Addr: \":8080\", Handler: r}\n  utils.ListenAndServeGracefully(srv, \u0026utils.ShutdownOptions{\n      TimeoutSeconds: 10,\n      OnShutdown: []func(ctx context.Context) error{\n          // func(ctx context.Context) error { return db.Close() },\n          // func(ctx context.Context) error { return redisClient.Close() },\n      },\n  })",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [],
+          "envVars": [
+            {
+              "default": "10000",
+              "description": "Maximum time in milliseconds to wait for graceful shutdown",
+              "key": "SHUTDOWN_TIMEOUT_MS"
+            }
+          ],
+          "files": [
+            {
+              "target": "/utils/gracefulShutdown.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/shutdown-handler/gracefulShutdown.js"
+            }
+          ],
+          "installCmd": "",
+          "postInstall": "Replace your app.listen() with:\n  const { createGracefulShutdown } = require('./utils/gracefulShutdown');\n\n  const server = app.listen(PORT, () =\u003e {\n      console.log(`Server running on port ${PORT}`);\n  });\n\n  createGracefulShutdown(server, {\n      timeoutMs: 10000,\n      onShutdown: [\n          // Add cleanup functions:\n          // async () =\u003e await mongoose.disconnect(),\n          // async () =\u003e await redisClient.quit(),\n      ],\n  });",
+          "requires": []
+        }
+      },
+      "tags": [
+        "shutdown",
+        "graceful",
+        "sigterm",
+        "sigint",
+        "lifecycle",
+        "cleanup",
+        "production"
+      ]
+    },
+    "swagger-docs": {
+      "category": "documentation",
+      "description": "Auto-generated API documentation with interactive Swagger UI and OpenAPI 3.0 spec",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [
+            "Swashbuckle.AspNetCore"
+          ],
+          "files": [
+            {
+              "target": "/Extensions/SwaggerConfig.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/swagger-docs/SwaggerConfig.cs"
+            }
+          ],
+          "installCmd": "dotnet add package Swashbuckle.AspNetCore",
+          "postInstall": "Add to Program.cs:\n  builder.Services.AddSwaggerDocumentation();\n  // ... after builder.Build() ...\n  app.UseSwaggerDocumentation();\n\nThen visit: https://localhost:5001/swagger\n\nTo enable XML comments, add to your .csproj:\n  \u003cGenerateDocumentationFile\u003etrue\u003c/GenerateDocumentationFile\u003e\n  \u003cNoWarn\u003e$(NoWarn);1591\u003c/NoWarn\u003e\n\nCustomize:\n  builder.Services.AddSwaggerDocumentation(options =\u003e\n  {\n      options.Title = \"My API\";\n      options.EnableBearerAuth = true;\n  });",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [
+            "github.com/swaggo/swag/cmd/swag@latest",
+            "github.com/swaggo/gin-swagger",
+            "github.com/swaggo/files"
+          ],
+          "envVars": [
+            {
+              "default": "API Documentation",
+              "description": "Title shown in Swagger UI",
+              "key": "SWAGGER_TITLE"
+            },
+            {
+              "default": "false",
+              "description": "Force enable Swagger in production (set to 'true')",
+              "key": "SWAGGER_ENABLED"
+            }
+          ],
+          "files": [
+            {
+              "target": "/config/swagger.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/config/swagger.go"
+            }
+          ],
+          "installCmd": "go install github.com/swaggo/swag/cmd/swag@latest \u0026\u0026 go get github.com/swaggo/gin-swagger github.com/swaggo/files",
+          "postInstall": "1. Install swag CLI:\n   go install github.com/swaggo/swag/cmd/swag@latest\n\n2. Add annotations to main.go:\n   // @title           My API\n   // @version         1.0\n   // @description     API documentation\n   // @host            localhost:8080\n   // @BasePath        /api/v1\n\n3. Add annotations to handlers (see swagger.go for examples)\n\n4. Generate docs:\n   swag init\n\n5. In main.go, import generated docs and setup:\n   import (\n       _ \"yourproject/docs\"\n       \"yourproject/config\"\n   )\n   config.SetupSwagger(r)\n\n6. Visit: http://localhost:8080/swagger/index.html",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [
+            "swagger-jsdoc",
+            "swagger-ui-express"
+          ],
+          "envVars": [
+            {
+              "default": "API Documentation",
+              "description": "Title shown in Swagger UI header",
+              "key": "SWAGGER_TITLE"
+            },
+            {
+              "default": "1.0.0",
+              "description": "API version displayed in docs",
+              "key": "SWAGGER_VERSION"
+            }
+          ],
+          "files": [
+            {
+              "target": "/config/swagger.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/swagger-docs/swagger.js"
+            }
+          ],
+          "installCmd": "npm install swagger-jsdoc swagger-ui-express",
+          "postInstall": "Add to your app.js:\n  const { setupSwagger } = require('./config/swagger');\n  setupSwagger(app);\n\nThen visit: http://localhost:3000/api-docs\n\nDocument your routes with JSDoc comments:\n  /**\n   * @swagger\n   * /api/users:\n   *   get:\n   *     summary: Get all users\n   *     tags: [Users]\n   *     responses:\n   *       200:\n   *         description: List of users\n   */",
+          "requires": []
+        }
+      },
+      "tags": [
+        "swagger",
+        "openapi",
+        "api-docs",
+        "documentation",
+        "rest",
+        "interactive"
+      ]
+    },
+    "validation": {
+      "category": "middleware",
+      "description": "Request validation middleware with structured error responses",
+      "implementations": {
+        "csharp_dotnet-webapi": {
+          "conflicts": [],
+          "dependencies": [
+            "FluentValidation.AspNetCore"
+          ],
+          "files": [
+            {
+              "target": "/Middlewares/ValidationMiddleware.cs",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/validation/ValidationMiddleware.cs"
+            }
+          ],
+          "installCmd": "dotnet add package FluentValidation.AspNetCore",
+          "postInstall": "Add to Program.cs:\n  builder.Services.AddValidatorsFromAssemblyContaining\u003cProgram\u003e();\n\nUsage (Minimal API):\n  app.MapPost(\"/users\", CreateUser).AddValidationFilter\u003cCreateUserRequest\u003e();\n\nCreate validators by extending AbstractValidator\u003cT\u003e.",
+          "requires": []
+        },
+        "golang_gin": {
+          "conflicts": [],
+          "dependencies": [
+            "github.com/go-playground/validator/v10"
+          ],
+          "files": [
+            {
+              "target": "/middlewares/validation.go",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/validation.go"
+            }
+          ],
+          "installCmd": "go get github.com/go-playground/validator/v10",
+          "postInstall": "Usage in handlers:\n  var req CreateUserRequest\n  if err := c.ShouldBindJSON(\u0026req); err != nil {\n      middlewares.HandleValidationError(c, err)\n      return\n  }\n\nDefine request structs with binding tags:\n  type CreateUserRequest struct {\n      Name  string `json:\"name\" binding:\"required,min=2,max=100\"`\n      Email string `json:\"email\" binding:\"required,email\"`\n  }",
+          "requires": []
+        },
+        "nodejs_express": {
+          "conflicts": [],
+          "dependencies": [
+            "joi"
+          ],
+          "files": [
+            {
+              "target": "/middlewares/validator.js",
+              "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/validation/validator.js"
+            }
+          ],
+          "installCmd": "npm install joi",
+          "postInstall": "Usage in routes:\n  const { validate, schemas } = require('./middlewares/validator');\n\n  // Use built-in schemas:\n  router.post('/users', validate(schemas.createUser), handler);\n\n  // Or query validation:\n  router.get('/items', validate(schemas.pagination, 'query'), handler);",
+          "requires": []
+        }
+      },
+      "tags": [
+        "validation",
+        "validator",
+        "schema",
+        "middleware",
+        "input"
+      ]
+    }
+  },
+  "foundations": {
+    "dotnet-clean-architecture": {
+      "architecture": "clean",
+      "description": ".NET Clean Architecture — Domain/Application/Infrastructure layers",
+      "framework": "dotnet-webapi",
+      "includes": [
+        "dockerfile",
+        "gitignore",
+        "editorconfig"
+      ],
+      "language": "csharp",
+      "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/csharp_dotnet-webapi.zip"
+    },
+    "express-mvc": {
+      "architecture": "mvc",
+      "description": "Express.js MVC Architecture — routes/controllers/services structure",
+      "framework": "express",
+      "includes": [
+        "tsconfig",
+        "eslint",
+        "dockerfile",
+        "gitignore"
+      ],
+      "language": "nodejs",
+      "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/nodejs_express.zip"
+    },
+    "gin-standard": {
+      "architecture": "mvc",
+      "description": "Gin Standard Layout — /cmd, /internal, /pkg structure",
+      "framework": "gin",
+      "includes": [
+        "dockerfile",
+        "gitignore",
+        "makefile"
+      ],
+      "language": "golang",
+      "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/golang_gin.zip"
+    }
+  },
+  "languages": {
+    "csharp": {
+      "frameworks": {
+        "dotnet-webapi": {
+          "description": "ASP.NET Core Web API with Clean Architecture",
+          "minVersion": "8.0",
+          "name": ".NET Web API",
+          "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/csharp_dotnet-webapi.zip"
+        }
+      },
+      "name": "C# (.NET)"
+    },
+    "golang": {
+      "frameworks": {
+        "gin": {
+          "description": "High-performance HTTP web framework",
+          "minVersion": "1.9.0",
+          "name": "Gin",
+          "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/golang_gin.zip"
+        }
+      },
+      "name": "Golang"
+    },
+    "nodejs": {
+      "frameworks": {
+        "express": {
+          "description": "Fast, unopinionated, minimalist web framework",
+          "minVersion": "4.18.0",
+          "name": "Express",
+          "templateUrl": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/templates/nodejs_express.zip"
+        }
+      },
+      "name": "Node.js"
+    }
+  },
+  "schemaVersion": "2.0.0",
+  "schemas": {},
+  "version": "1.1.0"
+}

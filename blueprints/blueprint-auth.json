@@ -1,0 +1,88 @@
+{
+    "description": "Complete authentication flow — Register + Login + JWT",
+    "category": "blueprint",
+    "tags": [
+        "auth",
+        "jwt",
+        "login",
+        "register",
+        "blueprint",
+        "authentication"
+    ],
+    "includes": [
+        "jwt-auth",
+        "password-hashing"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/blueprint-auth/authController.js",
+                    "target": "/controllers/authController.js"
+                },
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/blueprint-auth/authRoutes.js",
+                    "target": "/routes/authRoutes.js"
+                }
+            ],
+            "dependencies": [],
+            "postInstall": "Add to app.js:\n  const authRoutes = require('./routes/authRoutes');\n  app.use('/api/auth', authRoutes);\n\nEndpoints:\n  POST /api/auth/register  — Create account\n  POST /api/auth/login     — Get JWT tokens\n  GET  /api/auth/me        — Get profile (protected)\n\nNote: Replace the in-memory user store with your database!",
+            "envVars": [
+                {
+                    "key": "JWT_SECRET",
+                    "default": "{{RANDOM_SECRET_64}}",
+                    "description": "Secret key for JWT signing"
+                },
+                {
+                    "key": "JWT_EXPIRES_IN",
+                    "default": "7d",
+                    "description": "Token expiration time"
+                }
+            ]
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/blueprint-auth/AuthController.cs",
+                    "target": "/Controllers/AuthController.cs"
+                }
+            ],
+            "dependencies": [],
+            "postInstall": "Add to Program.cs:\n  builder.Services.AddSingleton<IPasswordService, PasswordService>();\n  builder.Services.AddSingleton<ITokenService, TokenService>();\n\nEndpoints:\n  POST /api/auth/register  — Create account\n  POST /api/auth/login     — Get JWT token\n  GET  /api/auth/me        — Get profile (requires [Authorize])\n\nNote: Replace the in-memory user store with your database!",
+            "envVars": [
+                {
+                    "key": "Jwt__Key",
+                    "default": "{{RANDOM_SECRET_64}}",
+                    "description": "Secret key for JWT signing"
+                },
+                {
+                    "key": "Jwt__Issuer",
+                    "default": "forge-app",
+                    "description": "JWT token issuer"
+                }
+            ]
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/controllers/auth_controller.go",
+                    "target": "/controllers/auth_controller.go"
+                }
+            ],
+            "dependencies": [],
+            "postInstall": "Add to main.go:\n  import \"yourproject/controllers\"\n\n  api := r.Group(\"/api\")\n  controllers.RegisterAuthRoutes(api)\n\n  // Protected route example:\n  authorized := api.Group(\"/auth\")\n  authorized.Use(middlewares.AuthMiddleware())\n  authorized.GET(\"/me\", controllers.GetProfile)\n\nEndpoints:\n  POST /api/auth/register  — Create account\n  POST /api/auth/login     — Get JWT token\n  GET  /api/auth/me        — Get profile (protected)\n\nNote: Replace the in-memory user store with your database!",
+            "envVars": [
+                {
+                    "key": "JWT_SECRET",
+                    "default": "{{RANDOM_SECRET_64}}",
+                    "description": "Secret key for JWT signing"
+                },
+                {
+                    "key": "JWT_EXPIRES_IN",
+                    "default": "7d",
+                    "description": "Token expiration time"
+                }
+            ]
+        }
+    }
+}

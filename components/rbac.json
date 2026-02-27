@@ -1,0 +1,60 @@
+{
+    "description": "Role-Based Access Control (RBAC) middleware with role hierarchy and permissions",
+    "category": "auth",
+    "tags": [
+        "rbac",
+        "role",
+        "authorization",
+        "access-control",
+        "permissions",
+        "security",
+        "middleware"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/rbac/rbacMiddleware.js",
+                    "target": "/middlewares/rbacMiddleware.js"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Use after authMiddleware:\n  const { requireRole, requirePermission } = require('./middlewares/rbacMiddleware');\n\n  // Role-based:\n  app.get('/admin', authMiddleware, requireRole('admin'), handler);\n  app.get('/manage', authMiddleware, requireRole('admin', 'manager'), handler);\n\n  // Permission-based:\n  app.delete('/users/:id', authMiddleware, requirePermission('users:delete'), handler);\n\nCustomize ROLE_HIERARCHY and ROLE_PERMISSIONS in rbacMiddleware.js.",
+            "requires": [
+                "jwt-auth"
+            ],
+            "conflicts": []
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/rbac/RbacMiddleware.cs",
+                    "target": "/Middlewares/RbacMiddleware.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "1. Add to Program.cs:\n   builder.Services.AddRbacAuthorization();\n\n2. Use in Minimal API endpoints:\n   app.MapGet(\"/admin\", handler).RequireAuthorization(\"RequireAdmin\");\n   app.MapDelete(\"/users/{id}\", handler).RequireAuthorization(\"CanDeleteUsers\");\n\n3. Or in controllers:\n   [Authorize(Policy = \"RequireAdmin\")]\n\nCustomize roles and permissions in RbacMiddleware.cs.",
+            "requires": [
+                "jwt-auth"
+            ],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/rbac_middleware.go",
+                    "target": "/middlewares/rbac_middleware.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Use after AuthMiddleware:\n  authorized := r.Group(\"/admin\")\n  authorized.Use(middlewares.AuthMiddleware())\n  authorized.Use(middlewares.RequireRole(\"admin\"))\n\n  // Permission-based:\n  authorized.DELETE(\"/users/:id\",\n      middlewares.RequirePermission(\"users:delete\"),\n      handlers.DeleteUser)\n\nCustomize RoleHierarchy and RolePermissions in rbac_middleware.go.",
+            "requires": [
+                "jwt-auth"
+            ],
+            "conflicts": []
+        }
+    }
+}

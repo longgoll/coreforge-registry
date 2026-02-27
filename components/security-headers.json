@@ -1,0 +1,57 @@
+{
+    "description": "HTTP security headers middleware — XSS, Clickjacking, HSTS, CSP protection",
+    "category": "middleware",
+    "tags": [
+        "security",
+        "headers",
+        "helmet",
+        "xss",
+        "hsts",
+        "csp",
+        "clickjacking",
+        "middleware"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/security-headers/securityHeaders.js",
+                    "target": "/middlewares/securityHeaders.js"
+                }
+            ],
+            "dependencies": [
+                "helmet"
+            ],
+            "installCmd": "npm install helmet",
+            "postInstall": "Add to your app.js (BEFORE routes):\n  const { securityHeaders } = require('./middlewares/securityHeaders');\n  app.use(securityHeaders);\n\nCustomize CSP directives in securityHeaders.js based on your needs.\nFor APIs that don't serve HTML, you may relax the CSP policy.",
+            "requires": [],
+            "conflicts": []
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/security-headers/SecurityHeadersMiddleware.cs",
+                    "target": "/Middlewares/SecurityHeadersMiddleware.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to Program.cs (BEFORE app.UseAuthorization()):\n  app.UseSecurityHeaders();\n\nCustomize headers in SecurityHeadersMiddleware.cs based on your needs.",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/middlewares/security_headers.go",
+                    "target": "/middlewares/security_headers.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to your router setup:\n  r.Use(middlewares.SecurityHeaders())\n\nCustomize headers in security_headers.go based on your needs.",
+            "requires": [],
+            "conflicts": []
+        }
+    }
+}

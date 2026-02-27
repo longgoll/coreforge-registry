@@ -1,0 +1,54 @@
+{
+    "description": "Health check endpoints (/health + /ready) for K8s, ELB, Docker monitoring",
+    "category": "utility",
+    "tags": [
+        "health",
+        "healthcheck",
+        "kubernetes",
+        "k8s",
+        "monitoring",
+        "readiness",
+        "liveness"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/health-check/healthCheck.js",
+                    "target": "/routes/healthCheck.js"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to your app.js:\n  const { healthRouter } = require('./routes/healthCheck');\n  app.use(healthRouter);\n\nEndpoints:\n  GET /health — Basic liveness check (returns 200 if running)\n  GET /ready  — Readiness check with dependency status\n\nFor Docker:\n  HEALTHCHECK CMD curl -f http://localhost:3000/health || exit 1",
+            "requires": [],
+            "conflicts": []
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/health-check/HealthCheckEndpoints.cs",
+                    "target": "/Extensions/HealthCheckEndpoints.cs"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to Program.cs:\n  builder.Services.AddHealthCheckServices();\n  // ... after builder.Build() ...\n  app.MapHealthCheckEndpoints();\n\nEndpoints:\n  GET /health — Basic liveness check\n  GET /ready  — Readiness check with dependency status\n\nFor Docker:\n  HEALTHCHECK CMD curl -f http://localhost:5000/health || exit 1",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/handlers/health_check.go",
+                    "target": "/handlers/health_check.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Add to your router setup:\n  handlers.RegisterHealthRoutes(r)\n\n  // Or mount under a group:\n  api := r.Group(\"/api\")\n  handlers.RegisterHealthRoutesOnGroup(api)\n\nEndpoints:\n  GET /health — Basic liveness check\n  GET /ready  — Readiness check with dependency status\n\nFor Docker:\n  HEALTHCHECK CMD curl -f http://localhost:8080/health || exit 1",
+            "requires": [],
+            "conflicts": []
+        }
+    }
+}

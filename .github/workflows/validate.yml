@@ -1,0 +1,155 @@
+name: Validate Registry
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate Manifest & JSON
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      # Validate all JSON files are syntactically correct
+      - name: Validate JSON syntax
+        run: |
+          echo "🔍 Validating JSON files..."
+          failed=0
+
+          for f in $(find . -name "*.json" -not -path "./.git/*"); do
+            if ! python3 -c "import json; json.load(open('$f'))"; then
+              echo "❌ Invalid JSON: $f"
+              failed=1
+            else
+              echo "  ✓ $f"
+            fi
+          done
+
+          if [ $failed -eq 1 ]; then
+            echo "❌ JSON validation failed!"
+            exit 1
+          fi
+          echo "✅ All JSON files are valid!"
+
+      # Rebuild manifest and check for differences
+      - name: Verify manifest.json is up to date
+        run: |
+          echo "🔨 Rebuilding manifest.json..."
+          cp manifest.json manifest.json.backup
+          go run build_manifest.go
+
+          if ! diff -q manifest.json manifest.json.backup > /dev/null 2>&1; then
+            echo "⚠️  manifest.json is out of date!"
+            echo "Run 'go run build_manifest.go' locally and commit the result."
+            diff manifest.json manifest.json.backup || true
+            exit 1
+          fi
+          echo "✅ manifest.json is up to date!"
+
+      # Validate manifest structure
+      - name: Validate manifest structure
+        run: |
+          echo "🔍 Validating manifest structure..."
+          python3 -c "
+          import json, sys
+
+          with open('manifest.json') as f:
+              m = json.load(f)
+
+          errors = []
+
+          # Check required top-level fields
+          for field in ['schemaVersion', 'version', 'languages', 'components']:
+              if field not in m:
+                  errors.append(f'Missing required field: {field}')
+
+          # Check each component has implementations
+          for name, comp in m.get('components', {}).items():
+              if 'implementations' not in comp:
+                  errors.append(f'Component {name}: missing implementations')
+              if 'description' not in comp:
+                  errors.append(f'Component {name}: missing description')
+              if 'category' not in comp:
+                  errors.append(f'Component {name}: missing category')
+
+              # Check each implementation has files with valid URLs
+              for stack, impl in comp.get('implementations', {}).items():
+                  for file_entry in impl.get('files', []):
+                      url = file_entry.get('url', '')
+                      if url and not url.startswith('https://'):
+                          errors.append(f'Component {name}/{stack}: file URL is not absolute: {url}')
+                      target = file_entry.get('target', '')
+                      if not target:
+                          errors.append(f'Component {name}/{stack}: file missing target path')
+
+          # Check blueprints
+          for name, bp in m.get('blueprints', {}).items():
+              if 'includes' not in bp:
+                  errors.append(f'Blueprint {name}: missing includes')
+              # Verify included components exist
+              for inc in bp.get('includes', []):
+                  if inc not in m.get('components', {}):
+                      errors.append(f'Blueprint {name}: references unknown component: {inc}')
+
+          if errors:
+              print('❌ Manifest validation failed:')
+              for e in errors:
+                  print(f'  • {e}')
+              sys.exit(1)
+
+          comp_count = len(m.get('components', {}))
+          bp_count = len(m.get('blueprints', {}))
+          print(f'✅ Manifest is valid! ({comp_count} components, {bp_count} blueprints)')
+          "
+
+      # Verify that referenced component files actually exist
+      - name: Verify component files exist
+        run: |
+          echo "🔍 Checking component files exist..."
+          failed=0
+
+          python3 -c "
+          import json, os, sys
+
+          with open('manifest.json') as f:
+              m = json.load(f)
+
+          missing = []
+          base_url = 'https://raw.githubusercontent.com/longgoll/coreforge-registry/main/'
+
+          for name, comp in m.get('components', {}).items():
+              for stack, impl in comp.get('implementations', {}).items():
+                  for file_entry in impl.get('files', []):
+                      url = file_entry.get('url', '')
+                      if url.startswith(base_url):
+                          local_path = url.replace(base_url, '')
+                          if not os.path.exists(local_path):
+                              missing.append(f'{name}/{stack}: {local_path}')
+
+          for name, bp in m.get('blueprints', {}).items():
+              for stack, impl in bp.get('implementations', {}).items():
+                  for file_entry in impl.get('files', []):
+                      url = file_entry.get('url', '')
+                      if url.startswith(base_url):
+                          local_path = url.replace(base_url, '')
+                          if not os.path.exists(local_path):
+                              missing.append(f'blueprint:{name}/{stack}: {local_path}')
+
+          if missing:
+              print('❌ Missing component files:')
+              for m in missing:
+                  print(f'  • {m}')
+              sys.exit(1)
+
+          print('✅ All referenced component files exist!')
+          "

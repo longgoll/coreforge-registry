@@ -1,0 +1,56 @@
+{
+    "description": "Pagination utility with standardized response format, query parsing, and database integration",
+    "category": "utility",
+    "tags": [
+        "pagination",
+        "paging",
+        "query",
+        "list",
+        "offset",
+        "api",
+        "utility"
+    ],
+    "implementations": {
+        "nodejs_express": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/nodejs_express/pagination/pagination.js",
+                    "target": "/utils/pagination.js"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Usage in your routes:\n  const { paginate, parsePaginationQuery } = require('./utils/pagination');\n\n  router.get('/users', async (req, res) => {\n      const { page, limit, skip } = parsePaginationQuery(req.query);\n      const users = await User.find().skip(skip).limit(limit);\n      const total = await User.countDocuments();\n      res.json(paginate(users, total, page, limit));\n  });\n\nOr use as middleware:\n  const { paginationMiddleware } = require('./utils/pagination');\n  app.use(paginationMiddleware({ limit: 20 }));\n  // Then use req.pagination in handlers\n\nQuery format: GET /api/users?page=2&limit=20",
+            "requires": [],
+            "conflicts": []
+        },
+        "csharp_dotnet-webapi": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/csharp_dotnet-webapi/pagination/PaginationExtensions.cs",
+                    "target": "/Utils/PaginationExtensions.cs"
+                }
+            ],
+            "dependencies": [
+                "Microsoft.EntityFrameworkCore"
+            ],
+            "installCmd": "dotnet add package Microsoft.EntityFrameworkCore",
+            "postInstall": "Usage with Entity Framework Core:\n  var result = await dbContext.Users\n      .Where(u => u.IsActive)\n      .ToPaginatedListAsync(page, limit);\n  return Results.Ok(result);\n\nWith query string parsing:\n  app.MapGet(\"/api/users\", async (HttpContext ctx, AppDbContext db) =>\n  {\n      var (page, limit) = PaginationHelper.ParseQuery(ctx.Request.Query);\n      var result = await db.Users.ToPaginatedListAsync(page, limit);\n      return Results.Ok(result);\n  });\n\nFor in-memory lists:\n  var result = myList.ToPaginatedList(page, limit);",
+            "requires": [],
+            "conflicts": []
+        },
+        "golang_gin": {
+            "files": [
+                {
+                    "url": "https://raw.githubusercontent.com/longgoll/coreforge-registry/main/components/golang_gin/utils/pagination.go",
+                    "target": "/utils/pagination.go"
+                }
+            ],
+            "dependencies": [],
+            "installCmd": "",
+            "postInstall": "Usage in your handlers:\n  import \"yourproject/utils\"\n\n  func GetUsers(c *gin.Context) {\n      params := utils.ParsePaginationQuery(c)\n\n      var users []models.User\n      var total int64\n      db.Model(&models.User{}).Count(&total)\n      db.Offset(params.Skip).Limit(params.Limit).Find(&users)\n\n      c.JSON(200, utils.Paginate(users, total, params))\n  }\n\nFor in-memory slices:\n  result := utils.PaginateSlice(items, params)\n\nQuery format: GET /api/users?page=2&limit=20",
+            "requires": [],
+            "conflicts": []
+        }
+    }
+}
